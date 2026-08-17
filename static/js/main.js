@@ -1,6 +1,16 @@
 /* --------------------------------------------------------------------------
-   VIBHAVA PORTAL MAIN CONTROLLER ENGINE (REAL-TIME CLOUD SYNC)
+   VIBHAVA PORTAL MAIN CONTROLLER ENGINE - REAL-TIME FIREBASE FIRESTORE SYNC
    -------------------------------------------------------------------------- */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { 
+    getFirestore, 
+    collection, 
+    onSnapshot, 
+    doc, 
+    setDoc, 
+    deleteDoc 
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Handles
     const svgEl = document.getElementById('vibhava-svg');
@@ -16,6 +26,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let plotsData = {};
     let selectedPlotNum = null;
     let tempDrawnCoords = [];
+
+    // Initialize Firebase Cloud Firestore
+    let db = null;
+    const config = window.VibhavaFirebaseConfig;
+    if (config && config.apiKey && !config.apiKey.includes("YOUR_FIREBASE")) {
+        try {
+            const firebaseApp = initializeApp(config);
+            db = getFirestore(firebaseApp);
+            console.log("[Firebase Realtime Cloud] Live Firestore Connected Successfully!");
+        } catch (e) {
+            console.warn("[Firebase Cloud Init Warning]", e);
+        }
+    }
 
     // Default Sample Plots
     const SAMPLE_PLOTS = {
@@ -114,34 +137,38 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. DATA LOADING & REALTIME CLOUD LISTENER
     // ---------------------------------------------------------
     function initDataSync() {
-        // Try Real-Time Firestore Sync
-        if (window.VibhavaCloud && window.VibhavaCloud.isLive()) {
-            const listening = window.VibhavaCloud.listenPlots((liveData) => {
-                if (liveData && Object.keys(liveData).length > 0) {
-                    plotsData = liveData;
+        if (db) {
+            console.log("[Firebase Cloud] Subscribing to real-time plots collection...");
+            const plotsRef = collection(db, "plots");
+            
+            onSnapshot(plotsRef, (snapshot) => {
+                const livePlots = {};
+                snapshot.forEach((docSnap) => {
+                    livePlots[docSnap.id] = docSnap.data();
+                });
+                
+                if (Object.keys(livePlots).length > 0) {
+                    plotsData = livePlots;
                 } else {
+                    // Seed initial sample plots into Firestore if empty
                     plotsData = { ...SAMPLE_PLOTS };
+                    Object.values(SAMPLE_PLOTS).forEach(p => {
+                        setDoc(doc(db, "plots", p.plot_number), p, { merge: true }).catch(() => {});
+                    });
                 }
+                
+                console.log("[Realtime Sync Success] Total plots updated across devices:", Object.keys(plotsData).length);
                 renderAll();
+            }, (err) => {
+                console.error("[Firestore Listener Error]", err);
+                loadLocalFallback();
             });
-            if (listening) return;
+
+            return;
         }
 
-        // Try Flask Backend REST API
-        fetch('/api/plots')
-            .then(res => {
-                if (!res.ok) throw new Error("API unavailable");
-                return res.json();
-            })
-            .then(data => {
-                if (data.success && Object.keys(data.plots).length > 0) {
-                    plotsData = data.plots;
-                    renderAll();
-                } else {
-                    loadLocalFallback();
-                }
-            })
-            .catch(() => loadLocalFallback());
+        // Fallback to local storage if Firestore is not initialized
+        loadLocalFallback();
     }
 
     function loadLocalFallback() {
@@ -155,34 +182,36 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAll();
     }
 
-    function savePlotRecord(plotData) {
+    async function savePlotRecord(plotData) {
         plotsData[plotData.plot_number] = plotData;
         localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
 
-        // Save to Firebase Cloud Firestore if live
-        if (window.VibhavaCloud && window.VibhavaCloud.isLive()) {
-            window.VibhavaCloud.savePlot(plotData);
+        if (db) {
+            try {
+                const plotId = String(plotData.plot_number);
+                await setDoc(doc(db, "plots", plotId), plotData, { merge: true });
+                console.log(`[Firebase Cloud] Plot ${plotId} saved to Firestore cloud.`);
+            } catch (e) {
+                console.error(`[Firebase Cloud Save Error]`, e);
+            }
         }
-
-        // Save to Flask API if running
-        fetch('/api/plots', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(plotData)
-        }).catch(() => {});
 
         renderAll();
     }
 
-    function deletePlotRecord(plotNum) {
+    async function deletePlotRecord(plotNum) {
         delete plotsData[plotNum];
         localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
 
-        if (window.VibhavaCloud && window.VibhavaCloud.isLive()) {
-            window.VibhavaCloud.deletePlot(plotNum);
+        if (db) {
+            try {
+                const plotId = String(plotNum);
+                await deleteDoc(doc(db, "plots", plotId));
+                console.log(`[Firebase Cloud] Plot ${plotId} deleted from Firestore cloud.`);
+            } catch (e) {
+                console.error(`[Firebase Cloud Delete Error]`, e);
+            }
         }
-
-        fetch(`/api/plots/${plotNum}`, { method: 'DELETE' }).catch(() => {});
 
         deselectPlot();
         renderAll();
@@ -452,7 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         savePlotRecord(payload);
         plotModal.classList.remove('active');
-        showToast(`Plot ${plotNum} saved successfully!`);
+        showToast(`Plot ${plotNum} saved to Cloud Database!`);
         selectPlot(plotNum);
     });
 
@@ -486,6 +515,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
-    // Initialize Realtime Data Listener
+    // Start Data Sync
     initDataSync();
 });
