@@ -1,5 +1,5 @@
 /* --------------------------------------------------------------------------
-   VIBHAVA PORTAL MAIN CONTROLLER ENGINE
+   VIBHAVA PORTAL MAIN CONTROLLER ENGINE (FLASK + GITHUB PAGES HYBRID)
    -------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Handles
@@ -17,6 +17,90 @@ document.addEventListener('DOMContentLoaded', () => {
     let selectedPlotNum = null;
     let tempDrawnCoords = [];
 
+    // Fallback Initial Sample Plots for GitHub Pages / Client Mode
+    const SAMPLE_PLOTS = {
+        "101": {
+            "plot_number": "101",
+            "status": "Available",
+            "facing": "East",
+            "length": 30,
+            "width": 50,
+            "area": 166.6,
+            "price": 1833333,
+            "price_per_sq_yard": 11000,
+            "road_width": 40,
+            "corner_plot": true,
+            "park_facing": true,
+            "notes": "East facing prime corner plot near entrance.",
+            "svg_element_id": "plot-101",
+            "coordinates": [[1200, 800], [1320, 800], [1320, 880], [1200, 880]]
+        },
+        "102": {
+            "plot_number": "102",
+            "status": "Available",
+            "facing": "East",
+            "length": 30,
+            "width": 50,
+            "area": 166.6,
+            "price": 1750000,
+            "price_per_sq_yard": 10500,
+            "road_width": 30,
+            "corner_plot": false,
+            "park_facing": true,
+            "notes": "Park facing plot.",
+            "svg_element_id": "plot-102",
+            "coordinates": [[1330, 800], [1450, 800], [1450, 880], [1330, 880]]
+        },
+        "103": {
+            "plot_number": "103",
+            "status": "Booked",
+            "facing": "East",
+            "length": 30,
+            "width": 50,
+            "area": 166.6,
+            "price": 1750000,
+            "price_per_sq_yard": 10500,
+            "road_width": 30,
+            "corner_plot": false,
+            "park_facing": false,
+            "notes": "Booked by Mr. Rajesh Kumar.",
+            "svg_element_id": "plot-103",
+            "coordinates": [[1460, 800], [1580, 800], [1580, 880], [1460, 880]]
+        },
+        "104": {
+            "plot_number": "104",
+            "status": "Sold",
+            "facing": "North",
+            "length": 30,
+            "width": 50,
+            "area": 166.6,
+            "price": 1650000,
+            "price_per_sq_yard": 9900,
+            "road_width": 30,
+            "corner_plot": false,
+            "park_facing": false,
+            "notes": "Sold and registered.",
+            "svg_element_id": "plot-104",
+            "coordinates": [[1590, 800], [1710, 800], [1710, 880], [1590, 880]]
+        },
+        "105": {
+            "plot_number": "105",
+            "status": "Hold",
+            "facing": "North",
+            "length": 35,
+            "width": 50,
+            "area": 194.4,
+            "price": 2138400,
+            "price_per_sq_yard": 11000,
+            "road_width": 40,
+            "corner_plot": true,
+            "park_facing": false,
+            "notes": "On temporary hold for NRI client.",
+            "svg_element_id": "plot-105",
+            "coordinates": [[1720, 800], [1860, 800], [1860, 880], [1720, 880]]
+        }
+    };
+
     // Initialize PanZoom Engine
     const panZoom = new SVGPanZoom(svgEl, wrapperEl);
 
@@ -31,16 +115,47 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------------------------------------------------------
     function loadPlots() {
         fetch('/api/plots')
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error("API not available");
+                return res.json();
+            })
             .then(data => {
                 if (data.success) {
                     plotsData = data.plots || {};
-                    renderOverlay();
-                    renderMetrics();
-                    renderTable();
+                    renderAll();
+                } else {
+                    loadLocalFallback();
                 }
             })
-            .catch(err => console.error("Error loading plots:", err));
+            .catch(() => {
+                loadLocalFallback();
+            });
+    }
+
+    function loadLocalFallback() {
+        const stored = localStorage.getItem('vibhava_plots');
+        if (stored) {
+            try {
+                plotsData = JSON.parse(stored);
+            } catch (e) {
+                plotsData = { ...SAMPLE_PLOTS };
+            }
+        } else {
+            plotsData = { ...SAMPLE_PLOTS };
+            localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
+        }
+        renderAll();
+    }
+
+    function saveLocalFallback(plotData) {
+        plotsData[plotData.plot_number] = plotData;
+        localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
+    }
+
+    function renderAll() {
+        renderOverlay();
+        renderMetrics();
+        renderTable();
     }
 
     function renderOverlay() {
@@ -58,7 +173,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const statusClass = `plot-${(plot.status || 'Available').toLowerCase()}`;
             polygon.setAttribute('class', `plot-polygon ${statusClass} ${selectedPlotNum === plotNum ? 'plot-selected' : ''}`);
 
-            // Click listener
             polygon.addEventListener('click', (e) => {
                 e.stopPropagation();
                 selectPlot(plotNum);
@@ -66,7 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             overlayLayer.appendChild(polygon);
 
-            // Compute centroid for label
             const centroid = getCentroid(plot.coordinates);
             const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             text.setAttribute('x', centroid.x);
@@ -118,7 +231,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const plot = plotsData[plotNum];
         if (!plot) return;
 
-        // Fill side panel
         document.getElementById('panel-plot-num').textContent = `PLOT ${plot.plot_number}`;
         const statusBadge = document.getElementById('panel-status-badge');
         statusBadge.textContent = plot.status;
@@ -185,7 +297,6 @@ document.addEventListener('DOMContentLoaded', () => {
             plotTableBody.appendChild(tr);
         });
 
-        // Event listeners for table buttons
         document.querySelectorAll('.locate-btn').forEach(btn => {
             btn.addEventListener('click', () => selectPlot(btn.dataset.plot, true));
         });
@@ -197,7 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Search and Filter Listeners
     document.getElementById('search-input').addEventListener('input', () => {
         renderTable();
         const val = document.getElementById('search-input').value.trim();
@@ -269,7 +379,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('close-modal-btn').addEventListener('click', () => plotModal.classList.remove('active'));
     document.getElementById('cancel-modal-btn').addEventListener('click', () => plotModal.classList.remove('active'));
 
-    // Auto calculate area when length/width change
     ['form-length', 'form-width'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
             const l = parseFloat(document.getElementById('form-length').value) || 0;
@@ -285,7 +394,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Save Plot Form Handler
     plotForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const plotNum = document.getElementById('form-plot-num').value.trim();
@@ -319,8 +427,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 loadPlots();
                 selectPlot(plotNum);
             } else {
-                alert('Error saving plot: ' + res.error);
+                saveLocalFallback(payload);
+                plotModal.classList.remove('active');
+                showToast(`Plot ${plotNum} saved to storage!`);
+                renderAll();
+                selectPlot(plotNum);
             }
+        })
+        .catch(() => {
+            saveLocalFallback(payload);
+            plotModal.classList.remove('active');
+            showToast(`Plot ${plotNum} saved!`);
+            renderAll();
+            selectPlot(plotNum);
         });
     });
 
@@ -329,19 +448,37 @@ document.addEventListener('DOMContentLoaded', () => {
         fetch(`/api/plots/${plotNum}`, { method: 'DELETE' })
             .then(res => res.json())
             .then(res => {
-                if (res.success) {
-                    showToast(`Plot ${plotNum} deleted.`);
-                    deselectPlot();
-                    loadPlots();
-                }
+                delete plotsData[plotNum];
+                localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
+                showToast(`Plot ${plotNum} deleted.`);
+                deselectPlot();
+                renderAll();
+            })
+            .catch(() => {
+                delete plotsData[plotNum];
+                localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
+                showToast(`Plot ${plotNum} deleted.`);
+                deselectPlot();
+                renderAll();
             });
     }
 
-    // ---------------------------------------------------------
-    // 7. EXCEL / CSV IMPORT & EXPORT
-    // ---------------------------------------------------------
+    // Export Excel / CSV for client mode
     document.getElementById('export-btn').addEventListener('click', () => {
-        window.location.href = '/export/excel';
+        const rows = [["Plot Number", "Status", "Facing", "Length", "Width", "Area", "Price", "Price Per Sq Yard", "Road Width", "Corner Plot", "Park Facing", "Notes"]];
+        Object.values(plotsData).forEach(p => {
+            rows.push([
+                p.plot_number, p.status, p.facing, p.length, p.width, p.area, p.price, p.price_per_sq_yard, p.road_width, p.corner_plot ? "Yes" : "No", p.park_facing ? "Yes" : "No", p.notes || ""
+            ]);
+        });
+        const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "Vibhava_Plots_Export.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     });
 
     document.getElementById('import-btn').addEventListener('click', () => {
@@ -349,28 +486,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('close-import-modal').addEventListener('click', () => importModal.classList.remove('active'));
 
-    document.getElementById('import-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fileInput = document.getElementById('import-file-input');
-        if (!fileInput.files.length) return alert('Please select a file!');
-
-        const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
-
-        fetch('/import/file', { method: 'POST', body: formData })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    importModal.classList.remove('active');
-                    showToast(res.message);
-                    loadPlots();
-                } else {
-                    alert('Import failed: ' + res.error);
-                }
-            });
-    });
-
-    // Helper Toast
     function showToast(msg) {
         const toast = document.getElementById('toast-msg');
         toast.textContent = msg;
