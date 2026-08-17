@@ -1,13 +1,12 @@
 /* --------------------------------------------------------------------------
-   FIREBASE CLIENT CONFIGURATION
-   Replace the placeholder values below with your actual project keys from
-   Firebase Console -> Project Settings -> General -> Your apps -> SDK setup
+   FIREBASE CLIENT CONFIGURATION - VIBHAVA PLOT PORTAL
    -------------------------------------------------------------------------- */
 window.VibhavaFirebaseConfig = {
-    apiKey: "AIzaSy_YOUR_FIREBASE_API_KEY_HERE",
-    authDomain: "vibhava-venture.firebaseapp.com",
-    projectId: "vibhava-venture",
-    storageBucket: "vibhava-venture.appspot.com",
-    messagingSenderId: "123456789012",
-    appId: "1:123456789012:web:vibhava2026"
+    apiKey: "AIzaSyBay7DpqSmav4FY0cGB_6-cXpm5JpqLSiI",
+    authDomain: "vibhava-plot-portal.firebaseapp.com",
+    projectId: "vibhava-plot-portal",
+    storageBucket: "vibhava-plot-portal.firebasestorage.app",
+    messagingSenderId: "1026375409714",
+    appId: "1:1026375409714:web:64ed8e39038f318b629c2b",
+    measurementId: "G-CNJE7KDZFF"
 };
