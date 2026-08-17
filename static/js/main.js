@@ -1,5 +1,5 @@
 /* --------------------------------------------------------------------------
-   VIBHAVA PORTAL MAIN CONTROLLER ENGINE (FLASK + GITHUB PAGES HYBRID)
+   VIBHAVA PORTAL MAIN CONTROLLER ENGINE (REAL-TIME CLOUD SYNC)
    -------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Handles
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let selectedPlotNum = null;
     let tempDrawnCoords = [];
 
-    // Fallback Initial Sample Plots for GitHub Pages / Client Mode
+    // Default Sample Plots
     const SAMPLE_PLOTS = {
         "101": {
             "plot_number": "101",
@@ -111,35 +111,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------------------------------------------------------
-    // 1. DATA LOADING & OVERLAY RENDERING
+    // 1. DATA LOADING & REALTIME CLOUD LISTENER
     // ---------------------------------------------------------
-    function loadPlots() {
+    function initDataSync() {
+        // Try Real-Time Firestore Sync
+        if (window.VibhavaCloud && window.VibhavaCloud.isLive()) {
+            const listening = window.VibhavaCloud.listenPlots((liveData) => {
+                if (liveData && Object.keys(liveData).length > 0) {
+                    plotsData = liveData;
+                } else {
+                    plotsData = { ...SAMPLE_PLOTS };
+                }
+                renderAll();
+            });
+            if (listening) return;
+        }
+
+        // Try Flask Backend REST API
         fetch('/api/plots')
             .then(res => {
-                if (!res.ok) throw new Error("API not available");
+                if (!res.ok) throw new Error("API unavailable");
                 return res.json();
             })
             .then(data => {
-                if (data.success) {
-                    plotsData = data.plots || {};
+                if (data.success && Object.keys(data.plots).length > 0) {
+                    plotsData = data.plots;
                     renderAll();
                 } else {
                     loadLocalFallback();
                 }
             })
-            .catch(() => {
-                loadLocalFallback();
-            });
+            .catch(() => loadLocalFallback());
     }
 
     function loadLocalFallback() {
         const stored = localStorage.getItem('vibhava_plots');
         if (stored) {
-            try {
-                plotsData = JSON.parse(stored);
-            } catch (e) {
-                plotsData = { ...SAMPLE_PLOTS };
-            }
+            try { plotsData = JSON.parse(stored); } catch (e) { plotsData = { ...SAMPLE_PLOTS }; }
         } else {
             plotsData = { ...SAMPLE_PLOTS };
             localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
@@ -147,9 +155,37 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAll();
     }
 
-    function saveLocalFallback(plotData) {
+    function savePlotRecord(plotData) {
         plotsData[plotData.plot_number] = plotData;
         localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
+
+        // Save to Firebase Cloud Firestore if live
+        if (window.VibhavaCloud && window.VibhavaCloud.isLive()) {
+            window.VibhavaCloud.savePlot(plotData);
+        }
+
+        // Save to Flask API if running
+        fetch('/api/plots', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(plotData)
+        }).catch(() => {});
+
+        renderAll();
+    }
+
+    function deletePlotRecord(plotNum) {
+        delete plotsData[plotNum];
+        localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
+
+        if (window.VibhavaCloud && window.VibhavaCloud.isLive()) {
+            window.VibhavaCloud.deletePlot(plotNum);
+        }
+
+        fetch(`/api/plots/${plotNum}`, { method: 'DELETE' }).catch(() => {});
+
+        deselectPlot();
+        renderAll();
     }
 
     function renderAll() {
@@ -304,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => openPlotModal(btn.dataset.plot));
         });
         document.querySelectorAll('.delete-btn').forEach(btn => {
-            btn.addEventListener('click', () => deletePlot(btn.dataset.plot));
+            btn.addEventListener('click', () => deletePlotRecord(btn.dataset.plot));
         });
     }
 
@@ -414,56 +450,13 @@ document.addEventListener('DOMContentLoaded', () => {
             coordinates: tempDrawnCoords
         };
 
-        fetch('/api/plots', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        })
-        .then(res => res.json())
-        .then(res => {
-            if (res.success) {
-                plotModal.classList.remove('active');
-                showToast(`Plot ${plotNum} saved successfully!`);
-                loadPlots();
-                selectPlot(plotNum);
-            } else {
-                saveLocalFallback(payload);
-                plotModal.classList.remove('active');
-                showToast(`Plot ${plotNum} saved to storage!`);
-                renderAll();
-                selectPlot(plotNum);
-            }
-        })
-        .catch(() => {
-            saveLocalFallback(payload);
-            plotModal.classList.remove('active');
-            showToast(`Plot ${plotNum} saved!`);
-            renderAll();
-            selectPlot(plotNum);
-        });
+        savePlotRecord(payload);
+        plotModal.classList.remove('active');
+        showToast(`Plot ${plotNum} saved successfully!`);
+        selectPlot(plotNum);
     });
 
-    function deletePlot(plotNum) {
-        if (!confirm(`Are you sure you want to delete Plot ${plotNum}?`)) return;
-        fetch(`/api/plots/${plotNum}`, { method: 'DELETE' })
-            .then(res => res.json())
-            .then(res => {
-                delete plotsData[plotNum];
-                localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
-                showToast(`Plot ${plotNum} deleted.`);
-                deselectPlot();
-                renderAll();
-            })
-            .catch(() => {
-                delete plotsData[plotNum];
-                localStorage.setItem('vibhava_plots', JSON.stringify(plotsData));
-                showToast(`Plot ${plotNum} deleted.`);
-                deselectPlot();
-                renderAll();
-            });
-    }
-
-    // Export Excel / CSV for client mode
+    // Export CSV
     document.getElementById('export-btn').addEventListener('click', () => {
         const rows = [["Plot Number", "Status", "Facing", "Length", "Width", "Area", "Price", "Price Per Sq Yard", "Road Width", "Corner Plot", "Park Facing", "Notes"]];
         Object.values(plotsData).forEach(p => {
@@ -493,6 +486,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
-    // Initial Load
-    loadPlots();
+    // Initialize Realtime Data Listener
+    initDataSync();
 });
