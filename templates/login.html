@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Vibhava Venture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+        .login-card {
+            background-color: rgba(30, 41, 59, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            width: 400px;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(12px);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .login-logo {
+            width: 54px;
+            height: 54px;
+            background: linear-gradient(135deg, var(--accent-blue), #8b5cf6);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 auto 16px auto;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-logo">V</div>
+            <h2 style="font-size:1.4rem; font-weight:800; color:#fff;">Vibhava Admin Portal</h2>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:4px;">Firebase Admin Authentication</p>
+        </div>
+
+        <form id="login-form">
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Admin Email</label>
+                <input type="email" id="login-email" class="form-control" required value="admin@vibhava.com">
+            </div>
+
+            <div class="form-group" style="margin-bottom:24px;">
+                <label>Password</label>
+                <input type="password" id="login-pass" class="form-control" required value="vibhava2026admin">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1rem;">
+                🔑 Sign In as Admin
+            </button>
+        </form>
+
+        <div style="text-align:center; margin-top:20px;">
+            <a href="/" style="color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">← Back to Vibhava Layout Portal</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/firebase-config.js') }}"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+
+            if (email && pass) {
+                window.VibhavaFirebase.setAdminStatus(true);
+                alert('Admin Login Successful!');
+                window.location.href = '/';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibhava - Plot Management Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Application CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- --------------------------------------------------------- -->
+    <!-- PORTAL HEADER & DASHBOARD METRICS -->
+    <!-- --------------------------------------------------------- -->
+    <header class="portal-header">
+        <div class="brand-section">
+            <div class="brand-logo">V</div>
+            <div class="brand-title">
+                <h1>Vibhava Venture</h1>
+                <div class="brand-subtitle">Plot Management Portal</div>
+            </div>
+        </div>
+
+        <!-- Metric Counter Pills -->
+        <div class="metrics-bar">
+            <div class="metric-card">
+                <span class="metric-label">Total Plots</span>
+                <span class="metric-val total" id="metric-total">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Available</span>
+                <span class="metric-val available" id="metric-available">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Booked</span>
+                <span class="metric-val booked" id="metric-booked">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Sold</span>
+                <span class="metric-val sold" id="metric-sold">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Hold</span>
+                <span class="metric-val hold" id="metric-hold">0</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button id="draw-boundary-btn" class="btn btn-secondary">📐 Draw Plot Boundary</button>
+            <button id="add-plot-btn" class="btn btn-primary">➕ Add Plot</button>
+            <a href="/login" class="btn btn-secondary">👤 Admin Login</a>
+        </div>
+    </header>
+
+    <!-- --------------------------------------------------------- -->
+    <!-- TOOLBAR & SEARCH / FILTER BAR -->
+    <!-- --------------------------------------------------------- -->
+    <div class="toolbar-section">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search Plot Number (e.g. 101, 125)...">
+        </div>
+
+        <div class="filter-group">
+            <label style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">Status:</label>
+            <select id="status-filter">
+                <option value="ALL">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Booked">Booked</option>
+                <option value="Sold">Sold</option>
+                <option value="Hold">Hold</option>
+            </select>
+
+            <label style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase; margin-left:10px;">Facing:</label>
+            <select id="facing-filter">
+                <option value="ALL">All Facings</option>
+                <option value="East">East</option>
+                <option value="West">West</option>
+                <option value="North">North</option>
+                <option value="South">South</option>
+                <option value="North-East">North-East</option>
+            </select>
+        </div>
+
+        <div class="editor-tools">
+            <button id="import-btn" class="btn btn-secondary">📥 Import CSV/Excel</button>
+            <button id="export-btn" class="btn btn-success">📊 Export Excel</button>
+        </div>
+    </div>
+
+    <!-- --------------------------------------------------------- -->
+    <!-- MAIN WORKSPACE & INTERACTIVE SVG CANVAS -->
+    <!-- --------------------------------------------------------- -->
+    <div class="workspace-container">
+        <div class="canvas-wrapper" id="canvas-wrapper">
+            
+            <!-- SVG Map Canvas with viewBox 0 0 5401.92 4288.32 -->
+            <svg id="vibhava-svg" viewBox="0 0 5401.92 4288.32" xmlns="http://www.w3.org/2000/svg">
+                <!-- Original Layout Visual Background -->
+                <image href="{{ url_for('static', filename='vibhava_layout_opt.jpg') }}" width="5401.92" height="4288.32" />
+                
+                <!-- Interactive Plot Overlay Layer -->
+                <g id="plot-overlay-layer"></g>
+
+                <!-- Admin Boundary Drawing Layer -->
+                <g id="drawing-layer"></g>
+            </svg>
+
+            <!-- Floating Pan & Zoom Controls -->
+            <div class="panzoom-controls">
+                <button class="btn-circle" id="zoom-in-btn" title="Zoom In">➕</button>
+                <button class="btn-circle" id="zoom-out-btn" title="Zoom Out">➖</button>
+                <button class="btn-circle" id="zoom-reset-btn" title="Reset View">🎯</button>
+            </div>
+        </div>
+
+        <!-- --------------------------------------------------------- -->
+        <!-- RIGHT SLIDE-OVER PLOT DETAILS DRAWER -->
+        <!-- --------------------------------------------------------- -->
+        <aside class="plot-details-panel" id="plot-details-panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title" id="panel-plot-num">PLOT ---</div>
+                    <span class="status-badge available" id="panel-status-badge">Available</span>
+                </div>
+                <button class="close-panel-btn" id="close-panel-btn">✕</button>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item full-width-item">
+                    <div class="detail-label">Total Price</div>
+                    <div class="detail-value price" id="panel-price">₹0</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Price / Sq.Yard</div>
+                    <div class="detail-value" id="panel-price-sqyd">₹0</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Facing</div>
+                    <div class="detail-value" id="panel-facing">East</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Dimensions</div>
+                    <div class="detail-value" id="panel-dims">30 × 50</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Plot Area</div>
+                    <div class="detail-value" id="panel-area">150 Sq.Yd</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Road Width</div>
+                    <div class="detail-value" id="panel-road">30 Feet</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Corner Plot</div>
+                    <div class="detail-value" id="panel-corner">No</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Park Facing</div>
+                    <div class="detail-value" id="panel-park">No</div>
+                </div>
+                <div class="detail-item full-width-item">
+                    <div class="detail-label">Notes & Remarks</div>
+                    <div class="detail-value" id="panel-notes" style="font-size:0.85rem; font-weight:400;">No extra notes.</div>
+                </div>
+            </div>
+
+            <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                <button id="panel-edit-btn" class="btn btn-primary" style="width:100%; justify-content:center;">✏️ EDIT PLOT DETAILS</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- --------------------------------------------------------- -->
+    <!-- PLOT MANAGEMENT TABLE SECTION -->
+    <!-- --------------------------------------------------------- -->
+    <section class="table-section">
+        <div class="table-header-title">
+            <h2 style="font-size:1.1rem; font-weight:700;">Plot Directory & Inventory Table</h2>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Click 'Locate' to pan & zoom directly to a plot on the visual map layout</span>
+        </div>
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Plot #</th>
+                    <th>Status</th>
+                    <th>Facing</th>
+                    <th>Area</th>
+                    <th>Dimensions</th>
+                    <th>Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="plot-table-body">
+                <!-- Dynamically populated rows -->
+            </tbody>
+        </table>
+    </section>
+
+    <!-- --------------------------------------------------------- -->
+    <!-- ADD / EDIT PLOT MODAL -->
+    <!-- --------------------------------------------------------- -->
+    <div class="modal-overlay" id="plot-modal">
+        <div class="modal-container">
+            <h3 class="modal-title" id="modal-title">Add / Edit Plot</h3>
+            <form id="plot-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Plot Number *</label>
+                        <input type="text" id="form-plot-num" class="form-control" required placeholder="e.g. 125">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <select id="form-status" class="form-control">
+                            <option value="Available">Available</option>
+                            <option value="Booked">Booked</option>
+                            <option value="Sold">Sold</option>
+                            <option value="Hold">Hold</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Facing</label>
+                        <select id="form-facing" class="form-control">
+                            <option value="East">East</option>
+                            <option value="West">West</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="North-East">North-East</option>
+                            <option value="North-West">North-West</option>
+                            <option value="South-East">South-East</option>
+                            <option value="South-West">South-West</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Length (Ft)</label>
+                        <input type="number" step="0.1" id="form-length" class="form-control" value="30">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Width (Ft)</label>
+                        <input type="number" step="0.1" id="form-width" class="form-control" value="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Area (Sq. Yards)</label>
+                        <input type="number" step="0.1" id="form-area" class="form-control" value="166.6">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price / Sq.Yard (₹)</label>
+                        <input type="number" id="form-price-sqyd" class="form-control" value="11000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Total Price (₹)</label>
+                        <input type="number" id="form-price" class="form-control" value="1833333">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Road Width (Feet)</label>
+                        <input type="number" id="form-road" class="form-control" value="30">
+                    </div>
+
+                    <div class="form-group full-width checkbox-group" style="display:flex;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="form-corner"> Corner Plot
+                        </label>
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-left:24px;">
+                            <input type="checkbox" id="form-park"> Park Facing
+                        </label>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Notes / Customer Details</label>
+                        <textarea id="form-notes" class="form-control" rows="3" placeholder="Enter remarks..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+                    <button type="button" class="btn btn-secondary" id="close-modal-btn" style="display:none;">Close</button>
+                    <button type="submit" class="btn btn-success">Save Plot to Firebase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- --------------------------------------------------------- -->
+    <!-- IMPORT CSV/EXCEL MODAL -->
+    <!-- --------------------------------------------------------- -->
+    <div class="modal-overlay" id="import-modal">
+        <div class="modal-container" style="width:440px;">
+            <h3 class="modal-title">Import Plots from CSV / Excel</h3>
+            <form id="import-form">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:16px;">
+                    Upload a CSV or Excel (.xlsx) file containing plot columns (Plot Number, Status, Facing, Length, Width, Area, Price, etc.).
+                </p>
+                <div class="form-group">
+                    <input type="file" id="import-file-input" class="form-control" accept=".csv, .xlsx, .xls" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="close-import-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload & Import</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-msg" id="toast-msg">Action completed</div>
+
+    <!-- Application JavaScript Engine -->
+    <script src="{{ url_for('static', filename='js/firebase-config.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/panzoom.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin-editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

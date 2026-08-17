@@ -1,0 +1,332 @@
+{
+  "1": {
+    "plot_number": "1",
+    "status": "Sold",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": true,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1380,
+        357
+      ],
+      [
+        1428,
+        385
+      ],
+      [
+        1395,
+        467
+      ],
+      [
+        1344,
+        445
+      ]
+    ],
+    "svg_element_id": "plot-1"
+  },
+  "2": {
+    "plot_number": "2",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1343,
+        445
+      ],
+      [
+        1395,
+        467
+      ],
+      [
+        1373,
+        524
+      ],
+      [
+        1321,
+        502
+      ]
+    ],
+    "svg_element_id": "plot-2"
+  },
+  "3": {
+    "plot_number": "3",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1320,
+        503
+      ],
+      [
+        1372,
+        525
+      ],
+      [
+        1350,
+        581
+      ],
+      [
+        1297,
+        559
+      ]
+    ],
+    "svg_element_id": "plot-3"
+  },
+  "4": {
+    "plot_number": "4",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1267,
+        612
+      ],
+      [
+        1291,
+        556
+      ],
+      [
+        1349,
+        582
+      ],
+      [
+        1327,
+        638
+      ]
+    ],
+    "svg_element_id": "plot-4"
+  },
+  "5": {
+    "plot_number": "5",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1236,
+        666
+      ],
+      [
+        1262,
+        611
+      ],
+      [
+        1326,
+        639
+      ],
+      [
+        1304,
+        693
+      ]
+    ],
+    "svg_element_id": "plot-5"
+  },
+  "6": {
+    "plot_number": "6",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1201,
+        716
+      ],
+      [
+        1225,
+        665
+      ],
+      [
+        1302,
+        695
+      ],
+      [
+        1281,
+        750
+      ]
+    ],
+    "svg_element_id": "plot-6"
+  },
+  "7": {
+    "plot_number": "7",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1167,
+        770
+      ],
+      [
+        1188,
+        715
+      ],
+      [
+        1281,
+        752
+      ],
+      [
+        1258,
+        808
+      ]
+    ],
+    "svg_element_id": "plot-7"
+  },
+  "8": {
+    "plot_number": "8",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1131,
+        821
+      ],
+      [
+        1150,
+        765
+      ],
+      [
+        1257,
+        809
+      ],
+      [
+        1235,
+        864
+      ]
+    ],
+    "svg_element_id": "plot-8"
+  },
+  "9": {
+    "plot_number": "9",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1095,
+        872
+      ],
+      [
+        1115,
+        819
+      ],
+      [
+        1234,
+        866
+      ],
+      [
+        1213,
+        920
+      ]
+    ],
+    "svg_element_id": "plot-9"
+  },
+  "10": {
+    "plot_number": "10",
+    "status": "Available",
+    "facing": "East",
+    "length": 30.0,
+    "width": 50.0,
+    "area": 166.6,
+    "price": 1833333.0,
+    "price_per_sq_yard": 11000.0,
+    "road_width": 30.0,
+    "corner_plot": false,
+    "park_facing": false,
+    "notes": "",
+    "coordinates": [
+      [
+        1465,
+        422
+      ],
+      [
+        1538,
+        456
+      ],
+      [
+        1517,
+        508
+      ],
+      [
+        1443,
+        478
+      ]
+    ],
+    "svg_element_id": "plot-10"
+  }
+}

@@ -1,0 +1,700 @@
+/* --------------------------------------------------------------------------
+   VIBHAVA PLOT MANAGEMENT PORTAL - SYSTEM STYLESHEET
+   -------------------------------------------------------------------------- */
+
+:root {
+    --bg-main: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-hover: #334155;
+    --border-color: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-blue: #3b82f6;
+    --accent-blue-hover: #2563eb;
+    
+    /* Plot Status Colors */
+    --status-available-fill: rgba(34, 197, 94, 0.35);
+    --status-available-stroke: #22c55e;
+    
+    --status-booked-fill: rgba(249, 115, 22, 0.45);
+    --status-booked-stroke: #f97316;
+    
+    --status-sold-fill: rgba(239, 68, 68, 0.45);
+    --status-sold-stroke: #ef4444;
+    
+    --status-hold-fill: rgba(168, 85, 247, 0.45);
+    --status-hold-stroke: #a855f7;
+
+    --selected-stroke: #f59e0b;
+    --selected-fill: rgba(245, 158, 11, 0.5);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* ---------------------------------------------------------
+   HEADER & NAVBAR DASHBOARD METRICS
+   --------------------------------------------------------- */
+.portal-header {
+    background-color: rgba(30, 41, 59, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand-section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-logo {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--accent-blue), #8b5cf6);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+}
+
+.brand-title h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+}
+
+.brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Metric Counter Pills */
+.metrics-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.metric-card {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.metric-card:hover {
+    border-color: var(--text-muted);
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.metric-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.metric-val.total { color: #ffffff; }
+.metric-val.available { color: var(--status-available-stroke); }
+.metric-val.booked { color: var(--status-booked-stroke); }
+.metric-val.sold { color: var(--status-sold-stroke); }
+.metric-val.hold { color: var(--status-hold-stroke); }
+
+/* Header Controls */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ---------------------------------------------------------
+   TOOLBAR & SEARCH / FILTER BAR
+   --------------------------------------------------------- */
+.toolbar-section {
+    background-color: #1e293b;
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    position: relative;
+    width: 280px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 8px 12px 8px 36px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.search-box input:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+.search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-group select {
+    padding: 8px 12px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+}
+
+.editor-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ---------------------------------------------------------
+   MAIN WORKSPACE & LAYOUT CONTAINER
+   --------------------------------------------------------- */
+.workspace-container {
+    display: flex;
+    flex: 1;
+    position: relative;
+    height: calc(100vh - 120px);
+    overflow: hidden;
+}
+
+.canvas-wrapper {
+    flex: 1;
+    height: 100%;
+    background-color: #0b0f19;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+}
+
+.canvas-wrapper:active {
+    cursor: grabbing;
+}
+
+.canvas-wrapper.drawing-mode {
+    cursor: crosshair !important;
+}
+
+/* SVG Map Layout */
+#vibhava-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+}
+
+/* ---------------------------------------------------------
+   PLOT OVERLAY STYLES & INTERACTIVE POLYGONS
+   --------------------------------------------------------- */
+.plot-polygon {
+    cursor: pointer;
+    stroke-width: 2.5px;
+    vector-effect: non-scaling-stroke;
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+}
+
+.plot-available {
+    fill: var(--status-available-fill);
+    stroke: var(--status-available-stroke);
+}
+
+.plot-booked {
+    fill: var(--status-booked-fill);
+    stroke: var(--status-booked-stroke);
+}
+
+.plot-sold {
+    fill: var(--status-sold-fill);
+    stroke: var(--status-sold-stroke);
+}
+
+.plot-hold {
+    fill: var(--status-hold-fill);
+    stroke: var(--status-hold-stroke);
+}
+
+.plot-polygon:hover {
+    fill-opacity: 0.85;
+    stroke-width: 4px;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+}
+
+.plot-selected {
+    fill: var(--selected-fill) !important;
+    stroke: var(--selected-stroke) !important;
+    stroke-width: 5px !important;
+    animation: plotPulse 1.5s infinite alternate;
+}
+
+@keyframes plotPulse {
+    0% { stroke-opacity: 1; filter: drop-shadow(0 0 4px var(--selected-stroke)); }
+    100% { stroke-opacity: 0.6; filter: drop-shadow(0 0 14px var(--selected-stroke)); }
+}
+
+/* Plot Label Text inside SVG */
+.plot-label {
+    fill: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------------------------------------------------------
+   ADMIN DRAWING PREVIEW STYLES
+   --------------------------------------------------------- */
+.drawing-active-polygon {
+    fill: rgba(59, 130, 246, 0.25);
+    stroke: #3b82f6;
+    stroke-width: 3px;
+    stroke-dasharray: 6, 6;
+    vector-effect: non-scaling-stroke;
+}
+
+.drawing-rubberband {
+    stroke: #60a5fa;
+    stroke-width: 2px;
+    stroke-dasharray: 4, 4;
+    vector-effect: non-scaling-stroke;
+}
+
+.drawing-vertex {
+    fill: #ffffff;
+    stroke: #2563eb;
+    stroke-width: 2px;
+    r: 6;
+    vector-effect: non-scaling-stroke;
+    cursor: pointer;
+}
+
+/* ---------------------------------------------------------
+   PAN ZOOM CONTROL BUTTONS
+   --------------------------------------------------------- */
+.panzoom-controls {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    background-color: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: var(--shadow-md);
+    z-index: 50;
+}
+
+.btn-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: var(--transition);
+}
+
+.btn-circle:hover {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: #ffffff;
+}
+
+/* ---------------------------------------------------------
+   RIGHT SLIDE-OVER PLOT DETAILS DRAWER
+   --------------------------------------------------------- */
+.plot-details-panel {
+    position: absolute;
+    top: 0;
+    right: -420px;
+    width: 400px;
+    height: 100%;
+    background-color: rgba(30, 41, 59, 0.98);
+    backdrop-filter: blur(16px);
+    border-left: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+    z-index: 90;
+    transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.plot-details-panel.open {
+    right: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+}
+
+.panel-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.available { background-color: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+.status-badge.booked { background-color: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #f97316; }
+.status-badge.sold { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+.status-badge.hold { background-color: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+
+.close-panel-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 20px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.close-panel-btn:hover {
+    color: #ffffff;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.detail-item {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.detail-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.detail-value.price {
+    font-size: 1.25rem;
+    color: #38bdf8;
+}
+
+.full-width-item {
+    grid-column: span 2;
+}
+
+/* ---------------------------------------------------------
+   BUTTONS & UI COMPONENTS
+   --------------------------------------------------------- */
+.btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.btn-primary {
+    background-color: var(--accent-blue);
+    color: #ffffff;
+}
+.btn-primary:hover { background-color: var(--accent-blue-hover); }
+
+.btn-secondary {
+    background-color: var(--bg-card-hover);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+.btn-secondary:hover { background-color: var(--border-color); }
+
+.btn-success {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+.btn-success:hover { background-color: #15803d; }
+
+.btn-danger {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+.btn-danger:hover { background-color: #b91c1c; }
+
+.btn-warning {
+    background-color: #d97706;
+    color: #ffffff;
+}
+.btn-warning:hover { background-color: #b45309; }
+
+/* ---------------------------------------------------------
+   PLOT TABLE & BOTTOM DRAWER / MODAL
+   --------------------------------------------------------- */
+.table-section {
+    background-color: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    padding: 20px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.table-header-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.custom-table th {
+    background-color: var(--bg-main);
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+}
+
+.custom-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.custom-table tr:hover {
+    background-color: var(--bg-card-hover);
+}
+
+/* ---------------------------------------------------------
+   MODAL OVERLAY
+   --------------------------------------------------------- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-container {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    width: 540px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    padding: 24px;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group.full-width {
+    grid-column: span 2;
+}
+
+.form-group label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.form-control {
+    padding: 8px 12px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    outline: none;
+}
+
+.form-control:focus {
+    border-color: var(--accent-blue);
+}
+
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Toast Notification */
+.toast-msg {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background-color: #10b981;
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+}
+
+.toast-msg.show {
+    opacity: 1;
+    transform: translateY(0);
+}
